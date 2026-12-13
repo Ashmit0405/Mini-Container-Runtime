@@ -1,0 +1,111 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(
+    minirun
+    VERSION 0.1.0
+    DESCRIPTION "A Linux container runtime"
+    LANGUAGES CXX
+)
+
+# Use C++20 throughout the project.
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Generate compile_commands.json for IDEs and clang-tidy.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Build configuration options.
+option(MINIRUN_ENABLE_ASAN "Enable AddressSanitizer and UBSan" OFF)
+
+# --------------------------------------------------
+# Compiler warnings and sanitizer configuration
+# --------------------------------------------------
+
+add_library(minirun_build_options INTERFACE)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(minirun_build_options INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Werror
+    )
+
+    if(MINIRUN_ENABLE_ASAN)
+        target_compile_options(minirun_build_options INTERFACE
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+        )
+
+        target_link_options(minirun_build_options INTERFACE
+            -fsanitize=address,undefined
+        )
+    endif()
+endif()
+
+# --------------------------------------------------
+# External dependencies
+# --------------------------------------------------
+
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(SECCOMP REQUIRED IMPORTED_TARGET libseccomp)
+pkg_check_modules(CAP REQUIRED IMPORTED_TARGET libcap)
+pkg_check_modules(ARCHIVE REQUIRED IMPORTED_TARGET libarchive)
+
+# --------------------------------------------------
+# Core library
+# --------------------------------------------------
+
+add_library(minirun_core STATIC
+    src/version.cpp
+)
+
+target_include_directories(minirun_core
+    PUBLIC
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+target_link_libraries(minirun_core
+    PUBLIC
+        minirun_build_options
+        PkgConfig::SECCOMP
+        PkgConfig::CAP
+        PkgConfig::ARCHIVE
+)
+
+# --------------------------------------------------
+# Main executable
+# --------------------------------------------------
+
+add_executable(minirun
+    app/main.cpp
+)
+
+target_link_libraries(minirun
+    PRIVATE
+        minirun_core
+)
+
+# --------------------------------------------------
+# Tests
+# --------------------------------------------------
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(minirun_unit_tests
+        tests/unit/version_test.cpp
+    )
+
+    target_link_libraries(minirun_unit_tests
+        PRIVATE
+            minirun_core
+    )
+
+    add_test(
+        NAME minirun_unit_tests
+        COMMAND minirun_unit_tests
+    )
+endif()

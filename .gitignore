@@ -1,0 +1,24 @@
+# Build directories
+/build/
+/cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+
+# Object and library files
+*.o
+*.a
+*.so
+
+# Debugging
+core
+core.*
+
+# Editor files
+.vscode/
+.idea/
