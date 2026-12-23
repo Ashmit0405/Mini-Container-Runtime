@@ -60,6 +60,9 @@ pkg_check_modules(ARCHIVE REQUIRED IMPORTED_TARGET libarchive)
 
 add_library(minirun_core STATIC
     src/version.cpp
+    src/logger.cpp
+    src/file_utils.cpp
+    src/string_utils.cpp
 )
 
 target_include_directories(minirun_core
@@ -95,17 +98,27 @@ target_link_libraries(minirun
 include(CTest)
 
 if(BUILD_TESTING)
-    add_executable(minirun_unit_tests
-        tests/unit/version_test.cpp
-    )
 
-    target_link_libraries(minirun_unit_tests
-        PRIVATE
-            minirun_core
-    )
+    function(add_minirun_unit_test test_name)
+        add_executable(${test_name}
+            tests/unit/${test_name}.cpp
+        )
 
-    add_test(
-        NAME minirun_unit_tests
-        COMMAND minirun_unit_tests
-    )
+        target_link_libraries(${test_name}
+            PRIVATE minirun_core
+        )
+
+        add_test(
+            NAME ${test_name}
+            COMMAND ${test_name}
+        )
+    endfunction()
+
+    add_minirun_unit_test(version_test)
+    add_minirun_unit_test(result_test)
+    add_minirun_unit_test(unique_fd_test)
+    add_minirun_unit_test(logger_test)
+    add_minirun_unit_test(file_utils_test)
+    add_minirun_unit_test(string_utils_test)
+
 endif()

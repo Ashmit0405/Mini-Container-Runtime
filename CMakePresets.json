@@ -1,3 +1,4 @@
+
 {
   "version": 3,
   "cmakeMinimumRequired": {
@@ -50,6 +51,29 @@
     {
       "name": "asan",
       "configurePreset": "asan"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ]
 }
