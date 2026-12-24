@@ -66,6 +66,7 @@ add_library(minirun_core STATIC
     src/random.cpp
     src/subprocess.cpp
     src/cli.cpp
+    src/check.cpp
 )
 
 target_include_directories(minirun_core
@@ -126,4 +127,5 @@ if(BUILD_TESTING)
     add_minirun_unit_test(random_test)
     add_minirun_unit_test(subprocess_test)
     add_minirun_unit_test(cli_test)
+    add_minirun_unit_test(check_test)
 endif()

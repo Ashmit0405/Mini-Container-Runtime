@@ -1,5 +1,6 @@
 #include "minirun/cli.hpp"
 #include "minirun/version.hpp"
+#include "minirun/check.hpp"
 
 #include <iostream>
 #include <string>
@@ -51,6 +52,19 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
+    if (options.command == "check") {
+        auto results = minirun::run_environment_checks();
+
+        minirun::print_check_results(results);
+
+        for (const auto& result : results) {
+            if (result.status == minirun::CheckStatus::FAILED) {
+                return 1;
+            }
+        }
+
+        return 0;
+    }
     std::cerr << "Error: Unknown command: "
               << options.command << '\n';
 
