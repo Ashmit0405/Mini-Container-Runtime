@@ -63,6 +63,7 @@ add_library(minirun_core STATIC
     src/logger.cpp
     src/file_utils.cpp
     src/string_utils.cpp
+    src/random.cpp
 )
 
 target_include_directories(minirun_core
@@ -120,5 +121,5 @@ if(BUILD_TESTING)
     add_minirun_unit_test(logger_test)
     add_minirun_unit_test(file_utils_test)
     add_minirun_unit_test(string_utils_test)
-
+    add_minirun_unit_test(random_test)
 endif()
