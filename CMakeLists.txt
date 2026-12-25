@@ -67,6 +67,9 @@ add_library(minirun_core STATIC
     src/subprocess.cpp
     src/cli.cpp
     src/check.cpp
+    src/container_config.cpp
+    src/container_launcher.cpp
+    src/child_sync.cpp
 )
 
 target_include_directories(minirun_core
@@ -128,4 +131,20 @@ if(BUILD_TESTING)
     add_minirun_unit_test(subprocess_test)
     add_minirun_unit_test(cli_test)
     add_minirun_unit_test(check_test)
+    add_minirun_unit_test(container_config_test)
+
+    add_executable(
+        container_launcher_test
+        tests/integration/container_launcher_test.cpp
+    )
+
+    target_link_libraries(
+        container_launcher_test
+        PRIVATE minirun_core
+    )
+
+    add_test(
+        NAME container_launcher_test
+        COMMAND container_launcher_test
+    )
 endif()
