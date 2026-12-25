@@ -1,6 +1,7 @@
 #include "minirun/check.hpp"
 #include "minirun/file_utils.hpp"
 #include "minirun/string_utils.hpp"
+#include "minirun/subprocess.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -12,7 +13,46 @@
 #include <linux/magic.h>
 
 namespace minirun {
+namespace {
+    CheckResult check_namespace_creation(
+        const std::string& name,
+        const std::vector<std::string>& arguments
+    ) {
+        auto result = Subprocess::run(arguments);
 
+        if (!result) {
+            return {
+                name + " namespace creation",
+                CheckStatus::WARNING,
+                "Unable to execute namespace test: " +
+                    result.error().message
+            };
+        }
+
+        if (result.value().exit_code == 0) {
+            return {
+                name + " namespace creation",
+                CheckStatus::OK,
+                "Successfully created namespace"
+            };
+        }
+
+        std::string message =
+            "Namespace creation failed (exit code " +
+            std::to_string(result.value().exit_code) + ")";
+
+        if (!result.value().stderr_output.empty()) {
+            message += ": " + result.value().stderr_output;
+        }
+
+        return {
+            name + " namespace creation",
+            CheckStatus::WARNING,
+            message
+        };
+    }
+
+} // namespace
 std::vector<CheckResult> run_environment_checks() {
     std::vector<CheckResult> results;
 
@@ -66,7 +106,39 @@ std::vector<CheckResult> run_environment_checks() {
         }
     }
 
-    // 3. Check whether cgroup v2 is mounted.
+    // 3. Check actual namespace creation capability.
+
+    results.push_back(check_namespace_creation(
+        "mount",
+        {"unshare", "--mount", "--", "/usr/bin/true"}
+    ));
+
+    results.push_back(check_namespace_creation(
+        "pid",
+        {"unshare", "--pid", "--fork", "--", "/usr/bin/true"}
+    ));
+
+    results.push_back(check_namespace_creation(
+        "network",
+        {"unshare", "--net", "--", "/usr/bin/true"}
+    ));
+
+    results.push_back(check_namespace_creation(
+        "user",
+        {"unshare", "--user", "--map-root-user", "--", "/usr/bin/true"}
+    ));
+
+    results.push_back(check_namespace_creation(
+        "uts",
+        {"unshare", "--uts", "--", "/usr/bin/true"}
+    ));
+
+    results.push_back(check_namespace_creation(
+        "ipc",
+        {"unshare", "--ipc", "--", "/usr/bin/true"}
+    ));
+
+    // 4. Check whether cgroup v2 is mounted.
     const std::string cgroup_path = "/sys/fs/cgroup";
 
     struct statfs fs_info {};
@@ -81,7 +153,7 @@ std::vector<CheckResult> run_environment_checks() {
             "Unified cgroup v2 filesystem detected"
         });
 
-        // 4. Read available controllers.
+        // 5. Read available controllers.
         auto controllers_result = read_file(
             cgroup_path + "/cgroup.controllers"
         );
