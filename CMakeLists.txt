@@ -70,6 +70,8 @@ add_library(minirun_core STATIC
     src/container_config.cpp
     src/container_launcher.cpp
     src/child_sync.cpp
+    src/mount_utils.cpp
+    src/rootfs_utils.cpp
 )
 
 target_include_directories(minirun_core
@@ -132,6 +134,7 @@ if(BUILD_TESTING)
     add_minirun_unit_test(cli_test)
     add_minirun_unit_test(check_test)
     add_minirun_unit_test(container_config_test)
+    add_minirun_unit_test(rootfs_utils_test)
 
     add_executable(
         container_launcher_test
